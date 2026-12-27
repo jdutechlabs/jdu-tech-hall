@@ -1,0 +1,11 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import Navbar from './components/Navbar';
+import SearchBar from './components/SearchBar';
+import FlashDeals from './components/FlashDeals';
+import CategoryPills from './components/CategoryPills';
+import CurrencyConverter from './components/CurrencyConverter';
+import CartDrawer from './components/CartDrawer';
+import { products } from '../data/products';
+import { useCart } from '../hooks/useCart';
+import Pi from './components/Pi';
