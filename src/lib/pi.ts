@@ -1,25 +1,22 @@
-// src/lib/pi.ts
-// Wrapper for window.Pi (version 2.0, sandbox true) with safe helpers
-
-type PiAuthResult = {
-  user: { username: string };
-  authenticated: boolean;
-};
+declare global {
+  interface Window {
+    Pi?: {
+      authenticate(options?: Record<string, unknown>): Promise<unknown>;
+      createPayment(payment: Record<string, unknown>): Promise<unknown>;
+      init(options: Record<string, unknown>): void;
+    };
+  }
+}
 
 const piReady = !!window.Pi;
 
 export const pi = {
-  /**
-   * Authenticate the user with Pi.
-   * Returns true if successful, false if Pi SDK not loaded or auth fails.
-   */
   async authenticate(): Promise<boolean> {
-    if (!piReady) {
+    if (!piReady || !window.Pi) {
       console.warn('Pi SDK not loaded');
       return false;
     }
     try {
-      // Assuming Pi.authenticate returns a promise that resolves on success
       await window.Pi.authenticate({ version: '2.0', sandbox: true });
       return true;
     } catch (error) {
@@ -28,23 +25,13 @@ export const pi = {
     }
   },
 
-  /**
-   * Create a payment.
-   * @param amount - amount in the specified currency (Pi uses its own internal units)
-   * @param currency - currency code, e.g., 'USD', 'NGN', 'PI'
-   * @returns payment info or null if failed
-   */
-  async createPayment(amount: number, currency: string): Promise<any | null> {
-    if (!piReady) {
+  async createPayment(amount: number, currency: string): Promise<unknown | null> {
+    if (!piReady || !window.Pi) {
       console.warn('Pi SDK not loaded, cannot create payment');
       return null;
     }
     try {
-      const payment = await window.Pi.createPayment({
-        amount,
-        currency,
-        // Additional options can be added here as needed
-      });
+      const payment = await window.Pi.createPayment({ amount, currency });
       return payment;
     } catch (error) {
       console.error('Pi payment creation failed:', error);
@@ -52,10 +39,9 @@ export const pi = {
     }
   },
 
-  /**
-   * Get the Pi instance (for advanced usage) or null if not ready.
-   */
-  getPi(): any {
-    return piReady ? window.Pi : null;
+  getPi(): Window['Pi'] | null {
+    return piReady ? window.Pi ?? null : null;
   },
 };
+
+export {};

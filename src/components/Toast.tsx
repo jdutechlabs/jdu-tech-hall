@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 type ToastProps = {
   message: string;
-  duration?: number; // in milliseconds
+  duration?: number;
 };
 
 export default function Toast({ message, duration = 3000 }: ToastProps) {

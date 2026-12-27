@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 type CartItem = {
   id: string;
@@ -28,12 +28,7 @@ export default function CartDrawer({ isOpen, items, onClose, onItemRemove }: Pro
       <div className="w-96">
         <div className="flex justify-between items-center p-4 border-b">
           <h3 className="text-lg font-semibold">Your Cart</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
-          >
-            Close
-          </button>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">Close</button>
         </div>
         <div className="p-4">
           {items.length === 0 ? (
@@ -45,17 +40,10 @@ export default function CartDrawer({ isOpen, items, onClose, onItemRemove }: Pro
                   <div>
                     <strong>{item.name}</strong>
                     <br />
-                    <span className="text-sm text-gray-500">
-                      {item.qty} x ${item.priceUsd}
-                    </span>
+                    <span className="text-sm text-gray-500">{item.qty} x ${item.priceUsd}</span>
                   </div>
                   <div className="flex items-center">
-                    <button
-                      onClick={() => onItemRemove(item.id)}
-                      className="text-red-600 hover:text-red-800"
-                    >
-                      Remove
-                    </button>
+                    <button onClick={() => onItemRemove(item.id)} className="text-red-600 hover:text-red-800">Remove</button>
                     <span className="ml-2 text-sm">{item.qty}</span>
                   </div>
                 </li>
