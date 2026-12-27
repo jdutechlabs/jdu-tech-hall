@@ -8,15 +8,15 @@ export default function Navbar() {
 
   useEffect(() => {
     const checkPi = async () => {
-      const auth = await pi.authenticate();
-      setPiConnected(auth);
+      const user = await pi.authenticate();
+      setPiConnected(!!user);
     };
     checkPi();
   }, []);
 
   const handleConnectPi = async () => {
-    const auth = await pi.authenticate();
-    if (auth) {
+    const user = await pi.authenticate();
+    if (user) {
       setPiConnected(true);
     } else {
       alert('Please connect using Pi Browser to continue.');

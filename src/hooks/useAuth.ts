@@ -6,27 +6,26 @@ export const useAuth = () => {
   const [username, setUsername] = useState<string | null>(null);
 
   const login = async () => {
-    const auth = await pi.authenticate();
-    if (auth) {
-      // Assume Pi provides user info after auth; for demo we just set a placeholder
+    const user = await pi.authenticate();
+    if (user) {
       setIsAuthenticated(true);
-      setUsername('user123'); // placeholder
+      setUsername(user.username);
     }
   };
 
   const logout = () => {
+    pi.logout();
     setIsAuthenticated(false);
     setUsername(null);
   };
 
-  // Initialize
+  // Initialize on mount
   useEffect(() => {
     const checkAuth = async () => {
-      const auth = await pi.authenticate();
-      setIsAuthenticated(auth);
-      if (auth) {
-        // Extract username from Pi user info (placeholder)
-        setUsername('user123');
+      const user = await pi.authenticate();
+      if (user) {
+        setIsAuthenticated(true);
+        setUsername(user.username);
       }
     };
     checkAuth();
