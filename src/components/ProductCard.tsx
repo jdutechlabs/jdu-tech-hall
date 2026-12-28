@@ -13,12 +13,17 @@ interface Props {
   onAddToCart: (product: Product) => void;
 }
 
-// Deterministic inline SVG fallback so images never break offline / inside PiNet
 function svgFallback(name: string): string {
   const initials = name.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23F68B1E'/><stop offset='0.5' stop-color='%236366f1'/><stop offset='1' stop-color='%2322d3ee'/></linearGradient></defs><rect width='400' height='300' fill='url(%23g)' opacity='0.25'/><text x='50%' y='50%' font-family='sans-serif' font-size='64' font-weight='bold' fill='%23ffffff' text-anchor='middle' dominant-baseline='middle'>${initials}</text></svg>`;
   return `data:image/svg+xml;utf8,${svg}`;
 }
+
+const CONDITION_STYLES: Record<string, string> = {
+  'Brand New': 'bg-emerald-900/40 text-emerald-400 border-emerald-500/30',
+  'Sealed Carton': 'bg-blue-900/40 text-blue-400 border-blue-500/30',
+  'Factory Wrapped': 'bg-purple-900/40 text-purple-400 border-purple-500/30',
+};
 
 export default function ProductCard({ product, onAddToCart }: Props) {
   const { currency, rates } = useCountry();
@@ -33,6 +38,8 @@ export default function ProductCard({ product, onAddToCart }: Props) {
     showToast(`${product.name} added to cart`, 'success');
   };
 
+  const conditionClass = CONDITION_STYLES[product.condition ?? ''] ?? 'bg-slate-800/60 text-slate-300 border-slate-600/40';
+
   return (
     <div className="group relative bg-slate-800/40 backdrop-blur-md border border-slate-600/40 rounded-xl overflow-hidden shadow-lg hover:border-orange-500/50 hover:shadow-orange-500/10 transition-all">
       {/* Prism gradient accent line */}
@@ -46,9 +53,16 @@ export default function ProductCard({ product, onAddToCart }: Props) {
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
+        {/* Brand badge */}
         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-900/70 backdrop-blur-sm text-slate-300 border border-slate-600/50">
           {product.brand}
         </span>
+        {/* Condition badge */}
+        {product.condition && (
+          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${conditionClass}`}>
+            {product.condition}
+          </span>
+        )}
       </div>
 
       <div className="p-4 space-y-2">

@@ -8,9 +8,10 @@ type ViewTab = 'store' | 'converter' | 'about';
 interface NavbarProps {
   activeView: ViewTab;
   onViewChange: (view: ViewTab) => void;
+  onCartClick: () => void;
 }
 
-export default function Navbar({ activeView, onViewChange }: NavbarProps) {
+export default function Navbar({ activeView, onViewChange, onCartClick }: NavbarProps) {
   const { isAuthenticated, username, login, logout } = useAuth();
   const { cartItems } = useCart();
   const { selectedCountry } = useCountry();
@@ -30,7 +31,7 @@ export default function Navbar({ activeView, onViewChange }: NavbarProps) {
             <span className="text-lg font-bold bg-gradient-to-r from-orange-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">JDU Tech Hall</span>
           </button>
 
-          {/* Tabs */}
+          {/* Desktop Tabs */}
           <div className="hidden md:flex items-center gap-1">
             {tabs.map((tab) => (
               <button
@@ -58,8 +59,9 @@ export default function Navbar({ activeView, onViewChange }: NavbarProps) {
               <span className="hidden sm:inline">{selectedCountry.code}</span>
             </button>
 
+            {/* Cart button — opens drawer via prop callback */}
             <button
-              onClick={() => onViewChange('store')}
+              onClick={onCartClick}
               className="relative p-2 text-slate-300 hover:text-white transition-colors"
               aria-label="Cart"
             >
@@ -91,7 +93,7 @@ export default function Navbar({ activeView, onViewChange }: NavbarProps) {
         </div>
 
         {/* Mobile tabs */}
-        <div className="md:hidden flex gap-1 pb-2 overflow-x-auto">
+        <div className="md:hidden flex gap-1 pb-2 overflow-x-auto scrollbar-hide">
           {tabs.map((tab) => (
             <button
               key={tab.key}

@@ -8,6 +8,8 @@ import CartDrawer from './components/CartDrawer';
 import CountryPrismGate from './components/CountryPrismGate';
 import ConverterPage from './components/ConverterPage';
 import AboutPage from './components/AboutPage';
+import HeroBanner from './components/HeroBanner';
+import ContactSection from './components/ContactSection';
 import { products, type Product } from './data/products';
 import { useCart } from './hooks/useCart';
 import { ToastProvider } from './hooks/useToast';
@@ -24,10 +26,18 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const { cartItems, addItem, removeItem } = useCart();
+  const { cartItems, addItem, removeItem, updateQty } = useCart();
 
   const handleAddToCart = (product: Product) => {
-    addItem({ id: product.id, name: product.name, priceUsd: product.priceUsd });
+    addItem({ id: product.id, name: product.name, priceUsd: product.priceUsd, imageUrl: product.imageUrl, condition: product.condition ?? 'Brand New' });
+  };
+
+  const handleHeroNavigate = (action: 'store' | 'converter' | 'contact') => {
+    if (action === 'contact') {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      setActiveView(action);
+    }
   };
 
   const filteredProducts = products.filter((p) => {
@@ -51,10 +61,13 @@ export default function App() {
     <CountryProvider>
       <ToastProvider>
         <div className="min-h-screen bg-slate-950 text-white">
-          <Navbar activeView={activeView} onViewChange={setActiveView} />
+          <Navbar activeView={activeView} onViewChange={setActiveView} onCartClick={() => setCartOpen(true)} />
 
           {activeView === 'store' && (
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              {/* Hero banner FIRST above the fold */}
+              <HeroBanner onNavigate={handleHeroNavigate} />
+
               <FlashDeals />
               <div className="mt-6">
                 <SearchBar query={searchQuery} onSearch={setSearchQuery} />
@@ -70,6 +83,9 @@ export default function App() {
               {filteredProducts.length === 0 && (
                 <p className="text-center text-slate-400 py-12">No products found matching your search.</p>
               )}
+
+              {/* Contact / Service Inquiry section */}
+              <ContactSection />
             </main>
           )}
 
@@ -83,6 +99,7 @@ export default function App() {
                 <button onClick={() => setActiveView('store')} className="hover:text-cyan-400 transition-colors">Store</button>
                 <button onClick={() => setActiveView('converter')} className="hover:text-cyan-400 transition-colors">Converter</button>
                 <button onClick={() => setActiveView('about')} className="hover:text-cyan-400 transition-colors">About</button>
+                <a href="#contact" className="hover:text-orange-400 transition-colors">Contact</a>
               </div>
             </div>
           </footer>
@@ -92,6 +109,7 @@ export default function App() {
             items={cartItems}
             onClose={() => setCartOpen(false)}
             onItemRemove={removeItem}
+            onUpdateQty={updateQty}
           />
         </div>
       </ToastProvider>
