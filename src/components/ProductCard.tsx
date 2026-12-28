@@ -1,12 +1,14 @@
 // src/components/ProductCard.tsx
-// Glassy prism product card with Pi GCV price + local/USD secondary line
+// Glassy prism product card with Pi GCV price + local/USD secondary line.
+// The whole card is a link to the product detail page (colour picker).
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Product } from '../data/products';
 import { useCountry } from '../hooks/useCountry';
 import { useToast } from '../hooks/useToast';
 import { formatPi, formatSecondaryPrice, toPi } from '../lib/converter';
-import { Plus } from 'lucide-react';
+import { Plus, ShoppingCart } from 'lucide-react';
 
 interface Props {
   product: Product;
@@ -33,7 +35,9 @@ export default function ProductCard({ product, onAddToCart }: Props) {
   const piPrice = toPi(product.priceUsd, 'USD', rates);
   const secondaryLine = formatSecondaryPrice(product.priceUsd, currency, rates);
 
-  const handleAdd = () => {
+  const handleAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     onAddToCart(product);
     showToast(`${product.name} added to cart`, 'success');
   };
@@ -45,28 +49,39 @@ export default function ProductCard({ product, onAddToCart }: Props) {
       {/* Prism gradient accent line */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
 
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-900/50">
-        <img
-          src={imgSrc}
-          alt={product.name}
-          onError={() => setImgSrc(svgFallback(product.name))}
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        />
-        {/* Brand badge */}
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-900/70 backdrop-blur-sm text-slate-300 border border-slate-600/50">
-          {product.brand}
-        </span>
-        {/* Condition badge */}
-        {product.condition && (
-          <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${conditionClass}`}>
-            {product.condition}
+      {/* Tappable image + title link to the product detail page */}
+      <Link to={`/product/${product.id}`} className="block" aria-label={`View ${product.name}`}>
+        <div className="relative aspect-[4/3] overflow-hidden bg-slate-900/50">
+          <img
+            src={imgSrc}
+            alt={product.name}
+            onError={() => setImgSrc(svgFallback(product.name))}
+            loading="lazy"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+          {/* Brand badge */}
+          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-900/70 backdrop-blur-sm text-slate-300 border border-slate-600/50">
+            {product.brand}
           </span>
-        )}
-      </div>
+          {/* Condition badge */}
+          {product.condition && (
+            <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${conditionClass}`}>
+              {product.condition}
+            </span>
+          )}
+          {/* Hover hint */}
+          <span className="absolute inset-x-0 bottom-0 py-2 text-[11px] font-medium text-white bg-gradient-to-t from-slate-950/90 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            Choose colour &amp; buy
+          </span>
+        </div>
+      </Link>
 
       <div className="p-4 space-y-2">
-        <h3 className="font-semibold text-base text-white leading-tight line-clamp-1">{product.name}</h3>
+        <Link to={`/product/${product.id}`} className="block">
+          <h3 className="font-semibold text-base text-white leading-tight line-clamp-1 hover:text-orange-400 transition-colors">
+            {product.name}
+          </h3>
+        </Link>
         <p className="text-xs text-slate-400 line-clamp-2 min-h-[2rem]">{product.description}</p>
 
         <div className="pt-1">
@@ -78,13 +93,22 @@ export default function ProductCard({ product, onAddToCart }: Props) {
           <p className="text-xs text-slate-400 mt-0.5">{secondaryLine}</p>
         </div>
 
-        <button
-          onClick={handleAdd}
-          className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-orange-600/90 hover:bg-orange-600 text-white text-sm font-medium transition-all shadow-lg shadow-orange-600/20"
-        >
-          <Plus size={16} />
-          Add to Cart
-        </button>
+        <div className="flex gap-2 mt-2">
+          <Link
+            to={`/product/${product.id}`}
+            className="flex-1 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-600/60 border border-slate-600/50 text-white text-xs font-medium transition-all flex items-center justify-center gap-1.5"
+          >
+            <ShoppingCart size={14} />
+            View details
+          </Link>
+          <button
+            onClick={handleAdd}
+            className="flex-1 py-2 rounded-lg bg-orange-600/90 hover:bg-orange-600 text-white text-xs font-medium transition-all shadow-lg shadow-orange-600/20 flex items-center justify-center gap-1.5"
+          >
+            <Plus size={14} />
+            Add
+          </button>
+        </div>
       </div>
     </div>
   );

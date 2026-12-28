@@ -13,7 +13,7 @@ interface NavbarProps {
 
 export default function Navbar({ activeView, onViewChange, onCartClick }: NavbarProps) {
   const { isAuthenticated, username, login, logout } = useAuth();
-  const { cartItems } = useCart();
+  const { count } = useCart();
   const { selectedCountry } = useCountry();
 
   const tabs: { key: ViewTab; label: string }[] = [
@@ -66,9 +66,9 @@ export default function Navbar({ activeView, onViewChange, onCartClick }: Navbar
               aria-label="Cart"
             >
               <ShoppingCart size={20} />
-              {cartItems.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
-                  {cartItems.length > 9 ? '9+' : cartItems.length}
+              {count > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-orange-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                  {count > 9 ? '9+' : count}
                 </span>
               )}
             </button>
