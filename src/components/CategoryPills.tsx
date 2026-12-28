@@ -1,17 +1,34 @@
-import { products } from '../data/products';
+import { CATEGORIES } from '../data/products';
 
-export default function CategoryPills() {
-  const categories = Array.from(new Set(products.map(p => p.id)));
+interface Props {
+  activeCategory: string | null;
+  onSelect: (category: string | null) => void;
+}
 
+export default function CategoryPills({ activeCategory, onSelect }: Props) {
   return (
-    <div className="flex overflow-x-auto space-x-2 mb-6">
-      {categories.map((category) => (
+    <div className="flex overflow-x-auto space-x-2 mb-6 pb-1 scrollbar-hide">
+      <button
+        onClick={() => onSelect(null)}
+        className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+          activeCategory === null
+            ? 'bg-orange-600/20 text-orange-400 border border-orange-500/30'
+            : 'bg-slate-800/40 text-slate-400 hover:text-white border border-slate-600/40 hover:border-slate-500/60'
+        }`}
+      >
+        All
+      </button>
+      {CATEGORIES.map((category) => (
         <button
           key={category}
-          onClick={() => {}} // placeholder for category filtering
-          className="px-3 py-1 bg-gray-200 rounded text-sm text-gray-700 hover:bg-gray-300"
+          onClick={() => onSelect(category === activeCategory ? null : category)}
+          className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+            activeCategory === category
+              ? 'bg-orange-600/20 text-orange-400 border border-orange-500/30'
+              : 'bg-slate-800/40 text-slate-400 hover:text-white border border-slate-600/40 hover:border-slate-500/60'
+          }`}
         >
-          {category.charAt(0).toUpperCase() + category.slice(1)}
+          {category}
         </button>
       ))}
     </div>

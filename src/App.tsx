@@ -1,85 +1,100 @@
 import { useState } from 'react';
-import { useAuth } from './hooks/useAuth';
 import Navbar from './components/Navbar';
 import SearchBar from './components/SearchBar';
 import FlashDeals from './components/FlashDeals';
 import CategoryPills from './components/CategoryPills';
-import CurrencyConverter from './components/CurrencyConverter';
+import ProductCard from './components/ProductCard';
 import CartDrawer from './components/CartDrawer';
-import { products } from './data/products';
+import CountryPrismGate from './components/CountryPrismGate';
+import ConverterPage from './components/ConverterPage';
+import AboutPage from './components/AboutPage';
+import { products, type Product } from './data/products';
 import { useCart } from './hooks/useCart';
-import Pi from './components/Pi';
+import { ToastProvider } from './hooks/useToast';
+import { CountryProvider } from './hooks/useCountry';
+
+type ViewTab = 'store' | 'converter' | 'about';
 
 export default function App() {
-  const { login, logout, isAuthenticated, username } = useAuth();
-  const { cartItems, addItem, removeItem } = useCart();
+  const [activeView, setActiveView] = useState<ViewTab>('store');
+  const [gateDone, setGateDone] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('jdu-country-gate-done') === 'true';
+  });
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const { cartItems, addItem, removeItem } = useCart();
 
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+  const handleAddToCart = (product: Product) => {
+    addItem({ id: product.id, name: product.name, priceUsd: product.priceUsd });
   };
 
-  const filteredProducts = products.filter((p) =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredProducts = products.filter((p) => {
+    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = !activeCategory || p.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  if (!gateDone) {
+    return (
+      <CountryProvider>
+        <ToastProvider>
+          <CountryPrismGate onDone={() => setGateDone(true)} />
+        </ToastProvider>
+      </CountryProvider>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5]">
-      <Navbar />
-      <main className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-slate-900">JDU Tech Hall</h1>
-          <div className="flex gap-3 items-center">
-            {isAuthenticated ? (
-              <>
-                <span className="text-sm text-gray-600">{username}</span>
-                <button onClick={logout} className="px-3 py-1 bg-red-500 text-white rounded text-sm">Logout</button>
-              </>
-            ) : (
-              <button onClick={login} className="px-3 py-1 bg-orange-600 text-white rounded text-sm">Login with Pi</button>
-            )}
-            <button onClick={() => setCartOpen(true)} className="px-3 py-1 bg-slate-800 text-white rounded text-sm">
-              Cart ({cartItems.length})
-            </button>
-          </div>
-        </div>
+    <CountryProvider>
+      <ToastProvider>
+        <div className="min-h-screen bg-slate-950 text-white">
+          <Navbar activeView={activeView} onViewChange={setActiveView} />
 
-        <SearchBar query={searchQuery} onSearch={handleSearch} />
-        <FlashDeals />
-        <CategoryPills />
+          {activeView === 'store' && (
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              <FlashDeals />
+              <div className="mt-6">
+                <SearchBar query={searchQuery} onSearch={setSearchQuery} />
+                <CategoryPills activeCategory={activeCategory} onSelect={setActiveCategory} />
+              </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-8">
-          {filteredProducts.map((product) => (
-            <div key={product.id} className="bg-white rounded-lg shadow-sm overflow-hidden">
-              <img src={product.imageUrl} alt={product.name} className="w-full h-48 object-cover" />
-              <div className="p-4">
-                <h3 className="font-semibold text-lg mb-1">{product.name}</h3>
-                <p className="text-sm text-gray-500 mb-2 line-clamp-2">{product.description}</p>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-bold text-slate-900">${product.priceUsd}</span>
-                  <Pi price={product.priceUsd / 314159} />
-                </div>
-                <button
-                  onClick={() => addItem({ id: product.id, name: product.name, priceUsd: product.priceUsd })}
-                  className="w-full py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm font-medium"
-                >
-                  Add to Cart
-                </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-8">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} />
+                ))}
+              </div>
+
+              {filteredProducts.length === 0 && (
+                <p className="text-center text-slate-400 py-12">No products found matching your search.</p>
+              )}
+            </main>
+          )}
+
+          {activeView === 'converter' && <ConverterPage />}
+          {activeView === 'about' && <AboutPage />}
+
+          <footer className="border-t border-slate-800/50 mt-12 py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-400">
+              <span>© 2026 JDU Tech Hall — Pi GCV Storefront</span>
+              <div className="flex gap-4">
+                <button onClick={() => setActiveView('store')} className="hover:text-cyan-400 transition-colors">Store</button>
+                <button onClick={() => setActiveView('converter')} className="hover:text-cyan-400 transition-colors">Converter</button>
+                <button onClick={() => setActiveView('about')} className="hover:text-cyan-400 transition-colors">About</button>
               </div>
             </div>
-          ))}
+          </footer>
+
+          <CartDrawer
+            isOpen={cartOpen}
+            items={cartItems}
+            onClose={() => setCartOpen(false)}
+            onItemRemove={removeItem}
+          />
         </div>
-      </main>
-
-      <CurrencyConverter />
-
-      <CartDrawer
-        isOpen={cartOpen}
-        items={cartItems}
-        onClose={() => setCartOpen(false)}
-        onItemRemove={removeItem}
-      />
-    </div>
+      </ToastProvider>
+    </CountryProvider>
   );
 }

@@ -1,0 +1,61 @@
+// src/data/countries.ts
+// Country list with ISO codes, names, and default currencies
+
+export interface Country {
+  code: string;
+  name: string;
+  currency: string;
+}
+
+export const countries: Country[] = [
+  { code: 'NG', name: 'Nigeria', currency: 'NGN' },
+  { code: 'US', name: 'United States', currency: 'USD' },
+  { code: 'GB', name: 'United Kingdom', currency: 'GBP' },
+  { code: 'DE', name: 'Germany', currency: 'EUR' },
+  { code: 'FR', name: 'France', currency: 'EUR' },
+  { code: 'KE', name: 'Kenya', currency: 'KES' },
+  { code: 'GH', name: 'Ghana', currency: 'GHS' },
+  { code: 'ZA', name: 'South Africa', currency: 'ZAR' },
+  { code: 'EG', name: 'Egypt', currency: 'EGP' },
+  { code: 'MA', name: 'Morocco', currency: 'MAD' },
+  { code: 'CA', name: 'Canada', currency: 'CAD' },
+  { code: 'AU', name: 'Australia', currency: 'AUD' },
+  { code: 'IN', name: 'India', currency: 'INR' },
+  { code: 'JP', name: 'Japan', currency: 'JPY' },
+  { code: 'CN', name: 'China', currency: 'CNY' },
+  { code: 'BR', name: 'Brazil', currency: 'BRL' },
+  { code: 'MX', name: 'Mexico', currency: 'MXN' },
+  { code: 'AE', name: 'United Arab Emirates', currency: 'AED' },
+  { code: 'SA', name: 'Saudi Arabia', currency: 'SAR' },
+  { code: 'TR', name: 'Turkey', currency: 'TRY' },
+  { code: 'IT', name: 'Italy', currency: 'EUR' },
+  { code: 'ES', name: 'Spain', currency: 'EUR' },
+  { code: 'NL', name: 'Netherlands', currency: 'EUR' },
+  { code: 'SE', name: 'Sweden', currency: 'SEK' },
+  { code: 'NO', name: 'Norway', currency: 'NOK' },
+  { code: 'DK', name: 'Denmark', currency: 'DKK' },
+  { code: 'CH', name: 'Switzerland', currency: 'CHF' },
+  { code: 'IE', name: 'Ireland', currency: 'EUR' },
+  { code: 'PT', name: 'Portugal', currency: 'EUR' },
+  { code: 'PL', name: 'Poland', currency: 'PLN' },
+  { code: 'RO', name: 'Romania', currency: 'RON' },
+  { code: 'TH', name: 'Thailand', currency: 'THB' },
+  { code: 'VN', name: 'Vietnam', currency: 'VND' },
+  { code: 'PH', name: 'Philippines', currency: 'PHP' },
+  { code: 'MY', name: 'Malaysia', currency: 'MYR' },
+  { code: 'SG', name: 'Singapore', currency: 'SGD' },
+  { code: 'ID', name: 'Indonesia', currency: 'IDR' },
+  { code: 'KR', name: 'South Korea', currency: 'KRW' },
+  { code: 'NZ', name: 'New Zealand', currency: 'NZD' },
+  { code: 'AR', name: 'Argentina', currency: 'ARS' },
+  { code: 'CO', name: 'Colombia', currency: 'COP' },
+  { code: 'CL', name: 'Chile', currency: 'CLP' },
+  { code: 'PE', name: 'Peru', currency: 'PEN' },
+  { code: 'ET', name: 'Ethiopia', currency: 'ETB' },
+  { code: 'TZ', name: 'Tanzania', currency: 'TZS' },
+  { code: 'UG', name: 'Uganda', currency: 'UGX' },
+  { code: 'CM', name: 'Cameroon', currency: 'XAF' },
+  { code: 'CI', name: "Côte d'Ivoire", currency: 'XOF' },
+  { code: 'SN', name: 'Senegal', currency: 'XOF' },
+  { code: 'ZW', name: 'Zimbabwe', currency: 'USD' },
+];

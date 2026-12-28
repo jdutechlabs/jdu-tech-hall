@@ -1,43 +1,110 @@
-import { useState, useEffect } from 'react';
-import { pi } from '../lib/pi';
 import { useAuth } from '../hooks/useAuth';
+import { useCart } from '../hooks/useCart';
+import { useCountry } from '../hooks/useCountry';
+import { ShoppingCart, Globe } from 'lucide-react';
 
-export default function Navbar() {
-  const { isAuthenticated: _isAuth, username } = useAuth();
-  const [piConnected, setPiConnected] = useState(false);
+type ViewTab = 'store' | 'converter' | 'about';
 
-  useEffect(() => {
-    const checkPi = async () => {
-      const user = await pi.authenticate();
-      setPiConnected(!!user);
-    };
-    checkPi();
-  }, []);
+interface NavbarProps {
+  activeView: ViewTab;
+  onViewChange: (view: ViewTab) => void;
+}
 
-  const handleConnectPi = async () => {
-    const user = await pi.authenticate();
-    if (user) {
-      setPiConnected(true);
-    } else {
-      alert('Please connect using Pi Browser to continue.');
-    }
-  };
+export default function Navbar({ activeView, onViewChange }: NavbarProps) {
+  const { isAuthenticated, username, login, logout } = useAuth();
+  const { cartItems } = useCart();
+  const { selectedCountry } = useCountry();
+
+  const tabs: { key: ViewTab; label: string }[] = [
+    { key: 'store', label: 'Store' },
+    { key: 'converter', label: 'Converter' },
+    { key: 'about', label: 'About' },
+  ];
 
   return (
-    <nav className="bg-white shadow-md py-4">
-      <div className="container mx-auto px-6 flex items-center justify-between flex-wrap">
-        <div className="flex items-center flex-shrink-0 mr-6">
-          <span className="font-semibold text-xl tracking-tight text-slate-900">JDU Tech Hall</span>
-        </div>
-        <div className="w-full block flex-grow lg:flex lg:items-center lg:w-auto">
-          <div className="text-sm lg:flex-grow">
-            <a href="/" className="block mt-4 lg:inline-block lg:mt-0 text-teal-600 hover:text-teal-800 mr-4">Home</a>
+    <nav className="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-xl border-b border-slate-700/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 gap-2">
+          {/* Brand */}
+          <button onClick={() => onViewChange('store')} className="flex items-center gap-2 shrink-0">
+            <span className="text-lg font-bold bg-gradient-to-r from-orange-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">JDU Tech Hall</span>
+          </button>
+
+          {/* Tabs */}
+          <div className="hidden md:flex items-center gap-1">
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => onViewChange(tab.key)}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                  activeView === tab.key
+                    ? 'bg-orange-600/20 text-orange-400 border border-orange-500/30'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-          <div className="flex items-center">
-            <button onClick={handleConnectPi} className={`px-4 py-2 rounded-md border border-transparent text-sm font-medium text-white ${piConnected ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-600 hover:bg-gray-700'}`}>
-              {piConnected ? `Connected as ${username}` : 'Connect Pi Wallet'}
+
+          {/* Right side: country, cart, auth */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={() => onViewChange('converter')}
+              className="flex items-center gap-1 text-xs text-slate-400 hover:text-cyan-400 transition-colors"
+              title={`${selectedCountry.name} (${selectedCountry.currency})`}
+            >
+              <Globe size={14} />
+              <span className="hidden sm:inline">{selectedCountry.code}</span>
             </button>
+
+            <button
+              onClick={() => onViewChange('store')}
+              className="relative p-2 text-slate-300 hover:text-white transition-colors"
+              aria-label="Cart"
+            >
+              <ShoppingCart size={20} />
+              {cartItems.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                  {cartItems.length > 9 ? '9+' : cartItems.length}
+                </span>
+              )}
+            </button>
+
+            {/* Unified Pi Auth Button */}
+            {isAuthenticated ? (
+              <button
+                onClick={logout}
+                className="px-3 py-1.5 rounded-md text-xs font-medium bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 transition-all"
+              >
+                {username ?? 'Connected'}
+              </button>
+            ) : (
+              <button
+                onClick={login}
+                className="px-3 py-1.5 rounded-md text-xs font-medium bg-orange-600 text-white hover:bg-orange-700 transition-all shadow-lg shadow-orange-600/20"
+              >
+                Connect Pi
+              </button>
+            )}
           </div>
+        </div>
+
+        {/* Mobile tabs */}
+        <div className="md:hidden flex gap-1 pb-2 overflow-x-auto">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => onViewChange(tab.key)}
+              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                activeView === tab.key
+                  ? 'bg-orange-600/20 text-orange-400 border border-orange-500/30'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
     </nav>
